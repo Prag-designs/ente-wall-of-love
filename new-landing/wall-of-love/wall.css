@@ -134,11 +134,14 @@ html[data-app="photos"] .wp-duck[data-k="photos"], html[data-app="auth"] .wp-duc
 .wall-chip { --c: #ffc4ea; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border: 3px solid #fff; border-radius: var(--radius-pill); background: var(--paper); color: #111; box-shadow: 0 6px 12px rgba(0,30,10,.28); font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease; }
 .wall-chip[data-s="playstore"] { --c: #fff27a; }
 .wall-chip[data-s="appstore"] { --c: #a6efbd; }
-.wall-chip[data-s="discord"] { --c: #d8cdff; }
-.wall-chip[data-s="x"] { --c: #e4e4e4; }
-.wall-chip[data-s="reddit"] { --c: #ffd3c2; }
-.wall-chip[data-s="hackernews"] { --c: #ffdcb8; }
 .wall-chip svg { width: 14px; height: 14px; flex: none; }
+.wall-chip > svg { width: 16px; height: 16px; }
+.wall-chip[data-s="social"] { --c: #d8cdff; }
+.chip-stack { display: inline-flex; color: inherit; }   /* Discord, Hacker News and X marks overlapping, like a little group of avatars */
+.chip-stack i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--paper); }
+.chip-stack i + i { margin-left: -6px; }
+.chip-stack i:nth-child(2) { border-radius: 6px; }
+.wall-chip .chip-stack svg { width: 11px; height: 11px; }
 .wall-chip span { color: #555; font-weight: 500; font-variant-numeric: tabular-nums; }
 @media (hover: hover) and (pointer: fine) { .wall-chip:hover { background: color-mix(in srgb, var(--c) 45%, var(--paper)); } }
 .wall-chip[aria-pressed="true"] { background: var(--c); }

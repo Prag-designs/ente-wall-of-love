@@ -36,10 +36,16 @@
     reddit: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="currentColor"/><path fill="#fff" d="M19.5 12.1a1.6 1.6 0 0 0-2.7-1.1 7.9 7.9 0 0 0-4.2-1.3l.7-3.4 2.4.5a1.1 1.1 0 1 0 .1-.6l-2.7-.6a.3.3 0 0 0-.4.2l-.8 3.8a7.9 7.9 0 0 0-4.3 1.3 1.6 1.6 0 1 0-1.8 2.6 3 3 0 0 0 0 .5c0 2.4 2.8 4.4 6.3 4.4s6.3-2 6.3-4.4a3 3 0 0 0 0-.5 1.6 1.6 0 0 0 1.1-1.4ZM8.6 13.2a1.1 1.1 0 1 1 2.2 0 1.1 1.1 0 0 1-2.2 0Zm6.2 3c-.8.8-2.3.8-2.8.8s-2-.1-2.8-.8a.3.3 0 0 1 .4-.4c.5.5 1.6.7 2.4.7s1.9-.2 2.4-.7a.3.3 0 0 1 .4.4Zm-.2-1.9a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2Z"/></svg>',
     cryptographer: '',
   };
-  const SRC_LABEL = { appstore: 'App Store', playstore: 'Google Play', x: 'X', reddit: 'Reddit', hackernews: 'Hacker News', discord: 'Discord', email: 'Support email', cryptographer: 'Cryptographer' };
-  // the source chips under the switch; support emails count as Discord (they come from Ente's Discord), like the handoff page
-  const CHIPS = [['playstore', 'Google Play'], ['appstore', 'App Store'], ['x', 'X'], ['reddit', 'Reddit'], ['discord', 'Discord'], ['hackernews', 'Hacker News']];
-  const chipOf = q => q.source === 'email' ? 'discord' : q.source;
+  const SRC_LABEL = { appstore: 'App Store', playstore: 'Google Play', x: 'X', reddit: 'Reddit', hackernews: 'Hacker News', discord: 'Discord', email: 'Email', cryptographer: 'Cryptographer' };
+  // the chips wear the real marks in colour (boss 10 Dec): Google Play's four-colour play, Apple, and the social marks stacked
+  const CHIP_ICON = {
+    playstore: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.7 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1Z"/><path fill="#FBBC04" d="m17.2 15.5-3.5-3.5 3.5-3.5 4 2.3c1.1.6 1.1 1.8 0 2.4l-4 2.3Z"/><path fill="#EA4335" d="M17.2 15.5 13.7 12 3.6 22.2c.4.2.9.2 1.4-.1l12.2-6.6Z"/><path fill="#4285F4" d="M17.2 8.5 5 1.9c-.5-.3-1-.3-1.4-.1L13.7 12l3.5-3.5Z"/></svg>',
+    appstore: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M16.37 1.43c0 1.14-.5 2.27-1.18 3.08-.74.9-1.99 1.57-2.99 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.57-2.27 1.2-2.98.81-.94 2.15-1.64 3.25-1.68.03.13.06.28.06.43Zm4.56 15.71c-.03.07-.46 1.58-1.52 3.12-.94 1.34-1.94 2.71-3.43 2.71-1.52 0-1.9-.88-3.63-.88-1.7 0-2.3.91-3.67.91-1.38 0-2.33-1.26-3.43-2.8-1.28-1.82-2.32-4.63-2.32-7.28 0-4.28 2.8-6.55 5.55-6.55 1.45 0 2.68.95 3.6.95.87 0 2.22-1.01 3.9-1.01.62 0 2.89.06 4.38 2.19-.13.09-2.39 1.37-2.39 4.19 0 3.26 2.86 4.42 2.96 4.45Z"/></svg>',
+    social: '<span class="chip-stack" aria-hidden="true"><i style="background:#5865F2"><svg viewBox="0 0 24 24"><path fill="#fff" d="M19 6.2a15 15 0 0 0-3.7-1.1l-.5.9a13.8 13.8 0 0 0-5.6 0l-.5-.9A15 15 0 0 0 5 6.2C2.6 9.7 2 13.1 2.3 16.5a15 15 0 0 0 4.5 2.3l.9-1.5c-.5-.2-1-.4-1.4-.7l.3-.3a10.7 10.7 0 0 0 9.2 0l.3.3c-.4.3-.9.5-1.4.7l.9 1.5a15 15 0 0 0 4.5-2.3c.4-3.9-.6-7.3-2.1-10.3ZM9 14.4c-.9 0-1.6-.8-1.6-1.8S8.1 10.8 9 10.8s1.6.8 1.6 1.8-.7 1.8-1.6 1.8Zm6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z"/></svg></i><i style="background:#FF6600"><svg viewBox="0 0 24 24"><path d="m7 5.5 5 8V19m5-13.5-5 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></i><i style="background:#111"><svg viewBox="0 0 24 24"><path fill="#fff" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Z"/></svg></i></span>',
+  };
+  // the source chips under the switch: the two stores, then one Socials chip for Discord, email, Hacker News, X and Reddit
+  const CHIPS = [['playstore', 'Google Play'], ['appstore', 'App Store'], ['social', 'Socials']];
+  const chipOf = q => ['x', 'reddit', 'discord', 'hackernews', 'email'].includes(q.source) ? 'social' : q.source;   // every social place shares one chip (boss 10 Dec)
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtDate = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -178,7 +184,7 @@
     const inA = inApp();
     const have = CHIPS.map(([k, label]) => [k, label, inA.filter(q => chipOf(q) === k).length]).filter(c => c[2] > 0);
     if (src !== 'all' && !have.some(c => c[0] === src)) src = 'all';
-    const one = (k, label, n) => `<button class="wall-chip" type="button" data-s="${k}" aria-pressed="${k === src}">${k === 'all' ? '' : ICON[k]}${label}<span>${n.toLocaleString('en-US')}</span></button>`;
+    const one = (k, label, n) => `<button class="wall-chip" type="button" data-s="${k}" aria-pressed="${k === src}">${k === 'all' ? '' : CHIP_ICON[k] || ICON[k]}${label}<span>${n.toLocaleString('en-US')}</span></button>`;
     chips.innerHTML = one('all', 'All', inA.length) + have.map(c => one(...c)).join('');
   };
   chips.addEventListener('click', e => { const b = e.target.closest('.wall-chip'); if (!b) return; src = b.dataset.s; drawChips(); shownMax = PAGE; open.clear(); draw(); });
@@ -264,7 +270,7 @@
       const seen = new Set(items.map(q => norm(q.text)));
       const picks = (window.ENTE_QUOTES || []).map((q, k) => fromQuotes(q, k, items.length + k)).filter(q => !seen.has(norm(q.text)));
       ALL = [...picks, ...items];
-      const from = CHIPS.filter(([k]) => items.some(q => chipOf(q) === k)).map(([k, l]) => k === 'discord' ? "Ente's Discord" : l);
+      const from = [['playstore', 'Google Play'], ['appstore', 'App Store'], ['discord', "Ente's Discord"], ['hackernews', 'Hacker News'], ['x', 'X'], ['reddit', 'Reddit']].filter(([k]) => items.some(q => q.source === k || (k === 'discord' && q.source === 'email'))).map(([, l]) => l);
       if (collected && d.generated_at && from.length) collected.textContent = `Collected ${fmtDate(d.generated_at)} from ${from.length > 1 ? from.slice(0, -1).join(', ') + ' and ' + from.at(-1) : from[0]}.`;
       drawTabs(); route();
     })
