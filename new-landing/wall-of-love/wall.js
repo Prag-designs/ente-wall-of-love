@@ -22,8 +22,8 @@
   // paper looks for the notes, in turn: torn notebook page (tape), index card (push pin), plain sheet (tape)
   // matte pin heads in a few colours (fill, rim), picked per note so neighbours differ
   const PINS = [['#e5579a', '#c43f80'], ['#f4c232', '#d4a10f'], ['#3fb8c0', '#2a979e'], ['#f06c4a', '#d14f2f'], ['#9a7be0', '#7c5cc4']];
-  // a chunky matte map pin (boss pick 9 Dec): big soft-lit ball close to the paper, short steel needle into a small hole, soft shadow to the right
-  const PIN = n => { const [f, r] = PINS[n % PINS.length], id = 'pg' + (n % PINS.length); return `<svg class="note-pin" viewBox="0 0 62 62" aria-hidden="true"><defs><radialGradient id="${id}h" cx="36%" cy="32%" r="75%"><stop offset="0" stop-color="${f}"/><stop offset=".5" stop-color="${f}"/><stop offset=".85" stop-color="${r}"/><stop offset="1" stop-color="${r}"/></radialGradient><radialGradient id="${id}s" cx="34%" cy="28%" r="40%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="${id}r" cx="70%" cy="78%" r="35%"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${id}a" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="${id}c" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation=".8"/></filter></defs><line x1="27.5" y1="30" x2="35" y2="31.5" stroke="rgba(0,0,0,.3)" stroke-width="1.6" stroke-linecap="round" filter="url(#${id}c)"/><ellipse cx="31" cy="25" rx="9.5" ry="8" fill="rgba(0,0,0,.28)" filter="url(#${id}a)"/><circle cx="27.5" cy="30" r="1" fill="rgba(0,0,0,.5)"/><line x1="24" y1="24" x2="27.5" y2="30" stroke="#9aa1a7" stroke-width="1.7" stroke-linecap="round"/><circle cx="21" cy="19" r="9.6" fill="url(#${id}h)"/><circle cx="21" cy="19" r="9.6" fill="url(#${id}s)"/><circle cx="21" cy="19" r="9.6" fill="url(#${id}r)"/></svg>`; };
+  // a chunky matte map pin (boss pick 9 Dec); each note's pin leans left or right and sits a little off centre (boss 10 Dec): big soft-lit ball close to the paper, short steel needle into a small hole, soft shadow to the right
+  const PIN = n => { const [f, r] = PINS[n % PINS.length], id = 'pg' + (n % PINS.length), hx = [14.5, 17.5, 24.5, 27.5][(n >> 3) % 4], dx = ((n >> 5) % 5 - 2) * 12; return `<svg class="note-pin" viewBox="0 0 62 62" aria-hidden="true" style="translate:${dx}px 0"><defs><radialGradient id="${id}h" cx="36%" cy="32%" r="75%"><stop offset="0" stop-color="${f}"/><stop offset=".5" stop-color="${f}"/><stop offset=".85" stop-color="${r}"/><stop offset="1" stop-color="${r}"/></radialGradient><radialGradient id="${id}s" cx="34%" cy="28%" r="40%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="${id}r" cx="70%" cy="78%" r="35%"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${id}a" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="${id}c" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation=".8"/></filter></defs><line x1="${hx}" y1="30" x2="${hx + 7.5}" y2="31.5" stroke="rgba(0,0,0,.3)" stroke-width="1.6" stroke-linecap="round" filter="url(#${id}c)"/><ellipse cx="31" cy="25" rx="9.5" ry="8" fill="rgba(0,0,0,.28)" filter="url(#${id}a)"/><circle cx="${hx}" cy="30" r="1" fill="rgba(0,0,0,.5)"/><line x1="${21 + (hx - 21) * .45}" y1="24" x2="${hx}" y2="30" stroke="#9aa1a7" stroke-width="1.7" stroke-linecap="round"/><circle cx="21" cy="19" r="9.6" fill="url(#${id}h)"/><circle cx="21" cy="19" r="9.6" fill="url(#${id}s)"/><circle cx="21" cy="19" r="9.6" fill="url(#${id}r)"/></svg>`; };
   const PAPER = ['is-torn', 'is-card', 'is-sheet'];
   const TAPES = ['is-dots', 'is-check', 'is-stripe'];
   const ICON = {
@@ -340,7 +340,7 @@
   // badges on the mat. The hero pair (the picked product on the left, its Ducky on the right) sits level with the middle
   // of the title, mirrored about the page centre, and stays still. Below it the other logos go down the mat one at a
   // time, swapping sides, about a screen and a half apart, each one laid level with the top of the note beside it. All
-  // of them share one centre line per side, 64px outside the notes (or the middle of the gutter when that is narrower).
+  // of them hang off the screen edge, about a third cropped by the side.
   // On the first page of notes every logo shows once; the order only comes round again after "Show more".
   // Each drifts a few px around its own spot (parallax centred on the middle of the screen).
   // Moved from Lenis's scroll callback while it eases (same frame as the page), else from a rAF on native scroll.
@@ -353,7 +353,7 @@
   }
   let place = () => {};
   if (tpl.length) {
-    const props = tpl[0].parentElement, OUT = 64, LEAD = 960, STEP = 1380, TAIL = 300, DRIFT = .05, TILT = 6;
+    const props = tpl[0].parentElement, LEAD = 960, STEP = 1380, TAIL = 300, DRIFT = [.16, .26, .2], TILT = 6;   // parallax: each badge slides at its own speed (boss 10 Dec)
     const grid = document.getElementById('wall-grid'), prods = [...props.querySelectorAll('.wp-product')];
     const inner = document.querySelector('.wall-inner'), title = document.querySelector('.wall-title');
     const ducks = [...props.querySelectorAll('.wp-duck')], body = tpl;   // the hero's right is the picked app's Ducky; every logo goes down the mat
@@ -363,15 +363,20 @@
     const layout = () => {
       if (getComputedStyle(props).display === 'none') return;
       const pr = props.getBoundingClientRect(), W = props.clientWidth, y0 = inner.getBoundingClientRect().top - pr.top;
-      const cols = [...grid.querySelectorAll('.wall-col')], gr = grid.getBoundingClientRect();
-      const nl = (cols.length ? cols[0].getBoundingClientRect().left : gr.left) - pr.left;                    // paper edge of the notes, left
-      const nr = (cols.length ? cols[cols.length - 1].getBoundingClientRect().right : gr.right) - pr.left;    // and right
+      const cols = [...grid.querySelectorAll('.wall-col')];
       const ref = sizer.offsetWidth;
-      const railL = Math.max(nl - OUT - ref / 2, nl / 2);                                      // one centre line per side
-      const railR = Math.min(nr + OUT + ref / 2, (nr + W) / 2);
+      // the badges down the mat hang off the screen edges: about a third of each is cropped by the side (boss 10 Dec)
+      const CROP = .34;
+      // the hero pair is not cropped: it sits whole, centred in the gap between the screen edge and the notes
+      const g = grid.getBoundingClientRect(), gl = g.left - pr.left, gr = g.right - pr.left;
+      const putWhole = (el, left, top) => {
+        el.style.right = 'auto';
+        el.style.left = ((left ? gl / 2 : (gr + W) / 2) - el.offsetWidth / 2).toFixed(1) + 'px';
+        el.style.top = top.toFixed(1) + 'px';
+      };
       const put = (el, left, top, tilt) => {
         el.style.right = 'auto';
-        el.style.left = ((left ? railL : railR) - el.offsetWidth / 2).toFixed(1) + 'px';
+        el.style.left = (left ? -el.offsetWidth * CROP : W - el.offsetWidth * (1 - CROP)).toFixed(1) + 'px';
         el.style.top = top.toFixed(1) + 'px';
         if (tilt != null) el.style.transform = `rotate(${tilt}deg)`;
       };
@@ -379,8 +384,9 @@
       items = [];
       // hero pair: both centred on the middle of the title
       const cy = y0 + oy(title) + title.offsetHeight / 2;
-      ducks.forEach(el => put(el, false, cy - el.offsetHeight / 2));      // its tilt is in wall.css
-      prods.forEach(el => put(el, true, cy - el.offsetHeight / 2));       // its -8deg tilt is in wall.css
+      ducks.forEach(el => putWhole(el, false, cy - el.offsetHeight / 2));      // its tilt is in wall.css
+      prods.forEach(el => putWhole(el, true, cy - el.offsetHeight / 2));       // its -8deg tilt is in wall.css
+      heroItems = calm ? [] : [...ducks.map(el => ({ el, k: .22 })), ...prods.map(el => ({ el, k: .14 }))];   // they float up slower than the page
       // the rest: one about every STEP px, swapping sides, each level with the top of the nearest note in the outer column
       const used = new Set(); let n = 0;
       const outer = left => cols.length ? [...cols[left ? 0 : cols.length - 1].querySelectorAll('.note')].map(el => ({ el, t: y0 + oy(el), h: el.offsetHeight })) : [];
@@ -397,7 +403,7 @@
         if (n >= body.length) { el = el.cloneNode(true); el.classList.add('is-copy'); props.appendChild(el); }
         el.style.display = ''; el.style.translate = '';
         put(el, left, o.t, left ? -TILT : TILT);
-        items.push({ el, k: calm ? 0 : DRIFT, y: 0 });
+        items.push({ el, k: calm ? 0 : DRIFT[n % DRIFT.length], y: 0 });
       }
       const shownEls = new Set(items.map(it => it.el));
       body.forEach(el => { if (!shownEls.has(el)) el.style.display = 'none'; });
@@ -405,9 +411,11 @@
       items.forEach(it => { it.y = top + it.el.offsetTop + it.el.offsetHeight / 2; });
       place(lenis ? lenis.scroll : scrollY);
     };
+    let heroItems = [];
     place = y => {
       const mid = y + innerHeight / 2;
       items.forEach(it => { if (it.k) it.el.style.translate = `0 ${((mid - it.y) * it.k).toFixed(2)}px`; });
+      heroItems.forEach(it => { it.el.style.translate = `0 ${(y * it.k).toFixed(2)}px`; });
     };
     layout();
     let queued = false;

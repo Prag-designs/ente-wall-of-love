@@ -37,17 +37,17 @@
 .wall-props svg { position: absolute; filter: drop-shadow(0 10px 14px rgba(0,0,0,.28)); }
 /* embroidered patches on the mat, under the paper (the sheet and notes sit on top of them) */
 .wp-patch { position: absolute; height: auto; will-change: translate; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); }
-.wp-patch.is-appstore { width: clamp(104px, 6vw, 132px); top: 300px; right: max(32px, calc(50% - 790px)); transform: rotate(9deg); }
-.wp-patch.is-playstore { width: clamp(104px, 6vw, 132px); top: 420px; left: max(32px, calc(50% - 790px)); transform: rotate(-8deg); }
-.wp-patch.is-x { width: clamp(104px, 6vw, 132px); top: 1150px; right: max(32px, calc(50% - 790px)); transform: rotate(6deg); }
-.wp-patch.is-discord { width: clamp(104px, 6vw, 132px); top: 820px; left: max(32px, calc(50% - 790px)); transform: rotate(-7deg); }
-.wp-patch.is-hn { width: clamp(104px, 6vw, 132px); top: 1560px; left: max(32px, calc(50% - 790px)); transform: rotate(8deg); }
+.wp-patch.is-appstore { width: clamp(176px, 10.5vw, 236px); top: 300px; right: max(32px, calc(50% - 790px)); transform: rotate(9deg); }
+.wp-patch.is-playstore { width: clamp(176px, 10.5vw, 236px); top: 420px; left: max(32px, calc(50% - 790px)); transform: rotate(-8deg); }
+.wp-patch.is-x { width: clamp(176px, 10.5vw, 236px); top: 1150px; right: max(32px, calc(50% - 790px)); transform: rotate(6deg); }
+.wp-patch.is-discord { width: clamp(176px, 10.5vw, 236px); top: 820px; left: max(32px, calc(50% - 790px)); transform: rotate(-7deg); }
+.wp-patch.is-hn { width: clamp(176px, 10.5vw, 236px); top: 1560px; left: max(32px, calc(50% - 790px)); transform: rotate(8deg); }
 /* the picked product's own icon as a patch, left of the hero, mirroring the App Store patch on the right */
-.wp-product { position: absolute; width: clamp(112px, 6.75vw, 148px); height: auto; top: 330px; left: max(32px, calc(50% - 800px)); transform: rotate(-8deg); opacity: 0; scale: .94; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); transition: opacity .35s ease, scale .35s cubic-bezier(.23,1,.32,1); }
+.wp-product { position: absolute; width: clamp(190px, 11.5vw, 260px); height: auto; top: 330px; left: max(32px, calc(50% - 800px)); transform: rotate(-8deg); opacity: 0; scale: .94; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); transition: opacity .35s ease, scale .35s cubic-bezier(.23,1,.32,1); }
 html[data-app="photos"] .wp-product[data-k="photos"], html[data-app="auth"] .wp-product[data-k="auth"], html[data-app="locker"] .wp-product[data-k="locker"] { opacity: 1; scale: 1; }
 /* the picked app's Ducky, embroidered from the Figma art, opposite the product patch */
-.wp-duck { position: absolute; width: clamp(150px, 9.5vw, 196px); height: auto; transform: rotate(6deg); opacity: 0; scale: .94; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); transition: opacity .35s ease, scale .35s cubic-bezier(.23,1,.32,1); }
-.wp-duck[data-k="locker"] { width: clamp(176px, 11vw, 228px); }
+.wp-duck { position: absolute; width: clamp(250px, 16vw, 340px); height: auto; transform: rotate(6deg); opacity: 0; scale: .94; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); transition: opacity .35s ease, scale .35s cubic-bezier(.23,1,.32,1); }
+.wp-duck[data-k="locker"] { width: clamp(290px, 18.5vw, 390px); }
 html[data-app="photos"] .wp-duck[data-k="photos"], html[data-app="auth"] .wp-duck[data-k="auth"], html[data-app="locker"] .wp-duck[data-k="locker"] { opacity: 1; scale: 1; }
 @media (max-width: 1499px) { .wall-props { display: none; } }
 /* wall.js repeats the badges down the whole mat (top, side, tilt set inline) and drifts each around its own spot */
@@ -113,10 +113,10 @@ html[data-app="photos"] .wp-duck[data-k="photos"], html[data-app="auth"] .wp-duc
 .wall-pick-opt span { margin-left: auto; color: #6b6b6b; font-weight: 500; font-variant-numeric: tabular-nums; }
 .wall-pick-opt[aria-selected="true"] { background: color-mix(in srgb, var(--c) 14%, transparent); }
 .wall-pick-opt:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
-.wall-sub { margin: 24px auto 0; color: #fff; font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 600; line-height: 1.3; }
+.wall-sub { margin: 20px auto 0; color: #fff; font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 600; line-height: 1.3; }
 
 /* the app switch above the title: an ink-outlined pill, the picked app filled with its colour */
-.wall-head { display: flex; justify-content: center; margin: 0 0 48px; }
+.wall-head { display: flex; justify-content: center; margin: 0 0 52px; }
 .wall-apps { display: flex; width: fit-content; gap: 4px; margin: 0; padding: 5px; border-radius: var(--radius-pill); background: var(--paper); box-shadow: 0 0 0 4px #fff, 0 10px 18px rgba(0,30,10,.32); }
 .wall-app { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); background: transparent; color: #111; font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
 .wall-app-n { font-weight: 500; color: #6b6b6b; font-variant-numeric: tabular-nums; transition: color .18s ease; }
@@ -147,7 +147,7 @@ html[data-app="photos"] .wp-duck[data-k="photos"], html[data-app="auth"] .wp-duc
 .note-src.is-reddit svg { color: #ff4500; }
 
 /* search: an ink circle with the icon; it opens into a field when tapped (and stays open while it holds a word) */
-.wall-tools { position: relative; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: clamp(32px, 4vw, 44px); }
+.wall-tools { position: relative; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: clamp(40px, 4vw, 54px); }   /* hero rhythm (seen edges): switch 48, title 24 sub, sub 48 chips, chips 64 notes */
 .wall-search { position: relative; flex: none; width: 46px; transition: width .25s cubic-bezier(.23,1,.32,1); cursor: pointer; }
 .wall-search:focus-within, .wall-search:has(input:not(:placeholder-shown)) { width: min(300px, 60vw); }
 .wall-search input { box-sizing: border-box; display: block; width: 100%; height: 46px; min-height: 46px; padding: 0; border: 3px solid #fff; border-radius: var(--radius-pill); background: var(--paper); box-shadow: 0 6px 12px rgba(0,30,10,.28); color: #111; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color .18s ease, padding .25s cubic-bezier(.23,1,.32,1); }
@@ -162,7 +162,7 @@ html[data-app="photos"] .wp-duck[data-k="photos"], html[data-app="auth"] .wp-duc
 
 /* the notes on the mat: columns filled left to right, so the reading order runs across */
 .wall-status { margin: 64px 0 0; text-align: center; font-size: 1.15rem; font-weight: 600; color: #fff; }
-.wall-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 40px; align-items: start; margin-top: 64px; padding: 0 clamp(0px, 2vw, 24px); }
+.wall-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 40px; align-items: start; margin-top: 62px; padding: 0 clamp(0px, 2vw, 24px); }
 .wall-col { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
 
 .note { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 36px 30px 26px; transform: rotate(var(--tilt, 0deg)); filter: drop-shadow(0 12px 16px rgba(0,30,10,.3)) drop-shadow(0 1px 2px rgba(0,30,10,.25)); transition: filter .25s ease; }
