@@ -1,0 +1,347 @@
+/* Wall of love: a scrapbook desk. A deep green cutting mat, the header on a torn notebook sheet held by
+   pink binder clips, the notes as paper (torn pages, index cards, plain sheets) taped or clipped to the mat.
+   Everything here is CSS and inline SVG: no images. Ink colour is a dark green. */
+
+.wall-page {
+  --ink: #0b4d26;
+  --mat: var(--wall-mat, #057817);   /* set by wall.js: the picked product's brand colour */
+  --paper: #fbf6ea;
+  /* the mat: a dot every 24 px, a bigger dot every 120 px, soft light from the top left */
+  --mat-img:
+    radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.08), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.26) 2.2px, transparent 2.8px),
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.16) 1.2px, transparent 1.8px);
+}
+/* the body shows the mat behind the top bar; the landing's white sheet over the footer (main::before) becomes the mat too */
+.wall-page, .wall-page .wall::before {
+  background-color: var(--mat); background-image: var(--mat-img);
+  background-size: 100vw 100vh, 120px 120px, 24px 24px;
+  background-repeat: no-repeat, repeat, repeat;   /* the top-left light is drawn once; tiling it made hard light bands every screen height */
+  background-position: 0 0, -1px -1px, -1px -1px;
+  background-attachment: scroll;
+  transition: background-color .45s ease;
+}
+.wall-page .site-shell, .wall-page .wall { background: transparent; }
+.wall-page .site-shell::before { display: none; }
+.wall-page .wall::before { background-color: var(--mat); top: -160px; background-position: 0 0, -1px var(--mat-oy, -1px), -1px var(--mat-oy, -1px); }
+/* the top bar is a cream paper strip on the mat */
+.wall-page .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fbf6ea;   /* opaque bar: a 44px backdrop blur over the notes cost a re-blur every scroll frame */ border-color: rgba(255,255,255,.6); box-shadow: 0 12px 24px rgba(0,30,10,.25); }
+
+.wall { position: relative; padding: 32px 0 clamp(96px, 10vw, 150px); }
+.wall-inner { position: relative; width: min(100%, 1280px); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* desk props on the mat: keyboard, ruler, scissors (decorative, wide screens only) */
+.wall-page { overflow-x: clip; }
+/* spans the full screen width and starts above the page (under the top bar), so the props bleed off the real screen edge */
+.wall-props { position: absolute; top: -160px; bottom: 0; left: calc(50% - 50vw); width: 100vw; overflow: hidden; pointer-events: none; }
+.wall-props svg { position: absolute; filter: drop-shadow(0 10px 14px rgba(0,0,0,.28)); }
+/* embroidered patches on the mat, under the paper (the sheet and notes sit on top of them) */
+.wp-patch { position: absolute; height: auto; will-change: translate; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); }
+.wp-patch.is-appstore { width: clamp(104px, 6vw, 132px); top: 300px; right: max(32px, calc(50% - 790px)); transform: rotate(9deg); }
+.wp-patch.is-playstore { width: clamp(104px, 6vw, 132px); top: 420px; left: max(32px, calc(50% - 790px)); transform: rotate(-8deg); }
+.wp-patch.is-x { width: clamp(104px, 6vw, 132px); top: 1150px; right: max(32px, calc(50% - 790px)); transform: rotate(6deg); }
+.wp-patch.is-discord { width: clamp(104px, 6vw, 132px); top: 820px; left: max(32px, calc(50% - 790px)); transform: rotate(-7deg); }
+.wp-patch.is-hn { width: clamp(104px, 6vw, 132px); top: 1560px; left: max(32px, calc(50% - 790px)); transform: rotate(8deg); }
+/* the picked product's own icon as a patch, left of the hero, mirroring the App Store patch on the right */
+.wp-product { position: absolute; width: clamp(112px, 6.75vw, 148px); height: auto; top: 330px; left: max(32px, calc(50% - 800px)); transform: rotate(-8deg); opacity: 0; scale: .94; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); transition: opacity .35s ease, scale .35s cubic-bezier(.23,1,.32,1); }
+html[data-app="photos"] .wp-product[data-k="photos"], html[data-app="auth"] .wp-product[data-k="auth"], html[data-app="locker"] .wp-product[data-k="locker"] { opacity: 1; scale: 1; }
+/* the picked app's Ducky, embroidered from the Figma art, opposite the product patch */
+.wp-duck { position: absolute; width: clamp(150px, 9.5vw, 196px); height: auto; transform: rotate(6deg); opacity: 0; scale: .94; filter: drop-shadow(0 1.5px 5px rgba(0,20,0,.55)); transition: opacity .35s ease, scale .35s cubic-bezier(.23,1,.32,1); }
+.wp-duck[data-k="locker"] { width: clamp(176px, 11vw, 228px); }
+html[data-app="photos"] .wp-duck[data-k="photos"], html[data-app="auth"] .wp-duck[data-k="auth"], html[data-app="locker"] .wp-duck[data-k="locker"] { opacity: 1; scale: 1; }
+@media (max-width: 1499px) { .wall-props { display: none; } }
+/* wall.js repeats the badges down the whole mat (top, side, tilt set inline) and drifts each around its own spot */
+
+/* the hero sits straight on the mat: no paper. The title is a set of cut-out vinyl stickers (fat soft serif,
+   thick white border, a little lift), the line under it is a strip of cream tape, the controls are cream pills. */
+.wall-hero { position: relative; z-index: 2; margin: 48px auto 0; max-width: 1240px; padding: 0; }
+
+/* intro */
+.wall-intro { position: relative; text-align: center; }
+.wall-title {
+  margin: 0; font-family: "Fraunces", "Cooper Black", Georgia, serif; font-size: clamp(4rem, 6.6vw, 6.6rem);
+  font-weight: 900; font-variation-settings: "SOFT" 100, "opsz" 144; letter-spacing: -.035em; line-height: 1; color: #141414;
+  word-spacing: .45em;
+}
+/* "love" wears the picked app's colour (set by wall.js as --wall-accent) */
+.wall-title .is-green { color: var(--wall-accent, #08c225); transition: color .3s ease; }
+.wl-love { position: relative; display: inline-block; }
+/* each word is its own cut-out sticker, stuck down at a slightly different angle */
+/* each word sits on its own scrap of white paper, cut with scissors: straight cuts at odd angles (the outline is
+   drawn per word by wall.js as a clip-path), a faint paper grain, and a soft shadow on the mat */
+.wall-title .wl-word { position: relative; isolation: isolate; filter: drop-shadow(0 5px 6px rgba(0,30,10,.32)) drop-shadow(0 1px 1px rgba(0,30,10,.25)); }
+.wl-paper {
+  position: absolute; z-index: -1; inset: -.1em -.2em -.06em -.2em; background-color: #f8f6f0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .38  0 0 0 0 .32  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  clip-path: var(--cut, none);
+}
+/* variant 2, torn: the paper shows a white fibrous edge */
+.wall-title[data-cut="2"] .wl-paper { inset: -.14em -.22em -.1em -.22em; background-color: #fbfaf6; }
+/* variant 3, one torn strip under the whole title, words straight on it */
+.wall-title[data-cut="3"] { display: block; width: fit-content; margin: 0 auto; position: relative; isolation: isolate; padding: .12em .4em .14em; rotate: -1.5deg; filter: drop-shadow(0 6px 7px rgba(0,30,10,.32)) drop-shadow(0 1px 1px rgba(0,30,10,.25)); word-spacing: .05em; }
+.wall-title[data-cut="3"] > .wl-paper { inset: 0; }
+.wall-title[data-cut="3"] .wl-word, .wall-title[data-cut="3"] .wl-love .wl-word { filter: none; rotate: 0deg; }
+.wall-title[data-cut="3"] .wl-love::after { top: -.3em; right: -.2em; }
+/* variant 4, cut tight round the letters with a knife: a thin even paper margin following each letter */
+.wall-title[data-cut="4"] .wl-word { filter: url(#wl-tight) drop-shadow(0 3px 4px rgba(0,30,10,.28)) drop-shadow(0 1px 1px rgba(0,30,10,.2)); }
+.wall-title[data-cut="4"] .wl-love::after { display: none; }   /* no tape: plain paper, nothing plastic */
+@media (max-width: 820px) { .wall-title[data-cut="4"] .wl-word { filter: url(#wl-tight-s) drop-shadow(0 2px 3px rgba(0,30,10,.28)) drop-shadow(0 1px 1px rgba(0,30,10,.2)); } }
+.wall-title[data-cut="4"] { word-spacing: .2em; }
+/* variant 5, thick card: straighter cuts, a visible card edge under each piece */
+.wall-title[data-cut="5"] .wl-word { filter: drop-shadow(0 3px 0 #cdc6b4) drop-shadow(0 8px 8px rgba(0,30,10,.3)); }
+.wall-title[data-cut="5"] .wl-paper { background-color: #f3efe4; }
+/* a strip of masking tape holding the "love" cut-out down */
+.wl-love::after {
+  content: ""; position: absolute; z-index: 1; top: -.16em; right: .5em; width: 1.05em; height: .3em; rotate: 6deg;
+  background: rgba(232,222,186,.72); box-shadow: 0 1px 1px rgba(0,0,0,.08);
+  clip-path: polygon(3% 8%, 0 30%, 4% 52%, 1% 76%, 4% 100%, 97% 92%, 100% 70%, 96% 46%, 100% 22%, 96% 0);
+}
+.wall-title > .wl-word:nth-child(1) { rotate: -2.5deg; }
+.wall-title > .wl-word:nth-child(2) { rotate: 1.5deg; }
+.wl-love .wl-word { rotate: -1deg; }
+/* the line under the title: plain text on the mat */
+.wall-pick { display: none; }
+.wall-pick-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: #1a1a1a; font: inherit; font-size: 1.0625rem; font-weight: 500; cursor: pointer; transition: transform .16s ease; }   /* a plain text link like the main nav, with a chevron */
+.wall-pick-btn svg { width: 14px; height: 14px; transition: rotate .2s cubic-bezier(.23,1,.32,1); }
+.wall-pick-btn[aria-expanded="true"] svg { rotate: 180deg; }
+.wall-pick-btn:active { transform: scale(.97); }
+.wall-pick-btn:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.wall-pick-menu { position: absolute; z-index: 30; top: calc(100% + 20px); right: -8px; display: flex; flex-direction: column; gap: 4px; min-width: 216px; padding: 8px; border-radius: 24px; background: var(--paper, #f8f4ea); box-shadow: 0 0 0 3px #fff, 0 16px 32px rgba(0,30,10,.35); text-align: left; transform-origin: top right; animation: pick-in .2s cubic-bezier(.23,1,.32,1); }
+.wall-pick-menu[hidden] { display: none; }
+@keyframes pick-in { from { opacity: 0; transform: scale(.95) translateY(-4px); } }
+.wall-pick-opt { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 16px; background: transparent; color: #111; font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; }
+.wall-pick-opt span { margin-left: auto; color: #6b6b6b; font-weight: 500; font-variant-numeric: tabular-nums; }
+.wall-pick-opt[aria-selected="true"] { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.wall-pick-opt:focus-visible { outline: 2px solid #111; outline-offset: -2px; }
+.wall-sub { margin: 24px auto 0; color: #fff; font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 600; line-height: 1.3; }
+
+/* the app switch above the title: an ink-outlined pill, the picked app filled with its colour */
+.wall-head { display: flex; justify-content: center; margin: 0 0 48px; }
+.wall-apps { display: flex; width: fit-content; gap: 4px; margin: 0; padding: 5px; border-radius: var(--radius-pill); background: var(--paper); box-shadow: 0 0 0 4px #fff, 0 10px 18px rgba(0,30,10,.32); }
+.wall-app { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); background: transparent; color: #111; font: inherit; font-size: 1.0625rem; font-weight: 600; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.wall-app-n { font-weight: 500; color: #6b6b6b; font-variant-numeric: tabular-nums; transition: color .18s ease; }
+@media (hover: hover) and (pointer: fine) { .wall-app:hover { background: rgba(11,77,38,.08); } }
+.wall-app[aria-selected="true"] { background: #000; color: #fff; }
+.wall-app[data-k="photos"][aria-selected="true"] { background: #08c225; }
+.wall-app[data-k="auth"][aria-selected="true"] { background: #9610d6; }
+.wall-app[data-k="locker"][aria-selected="true"] { background: #1668f2; }
+.wall-app[aria-selected="true"] .wall-app-n { color: rgba(255,255,255,.82); }
+.wall-app:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wall-app:active { transform: scale(.97); }
+
+/* source chips: ink-outlined pills; the picked one fills with its own pastel and casts a hard ink shadow */
+.wall-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.wall-chip { --c: #ffc4ea; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border: 3px solid #fff; border-radius: var(--radius-pill); background: var(--paper); color: #111; box-shadow: 0 6px 12px rgba(0,30,10,.28); font: inherit; font-size: .9375rem; font-weight: 600; cursor: pointer; transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.wall-chip[data-s="playstore"] { --c: #fff27a; }
+.wall-chip[data-s="appstore"] { --c: #a6efbd; }
+.wall-chip[data-s="discord"] { --c: #d8cdff; }
+.wall-chip[data-s="x"] { --c: #e4e4e4; }
+.wall-chip[data-s="reddit"] { --c: #ffd3c2; }
+.wall-chip[data-s="hackernews"] { --c: #ffdcb8; }
+.wall-chip svg { width: 14px; height: 14px; flex: none; }
+.wall-chip span { color: #555; font-weight: 500; font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .wall-chip:hover { background: color-mix(in srgb, var(--c) 45%, var(--paper)); } }
+.wall-chip[aria-pressed="true"] { background: var(--c); }
+.wall-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wall-chip:active { transform: scale(.97); }
+.note-src.is-reddit svg { color: #ff4500; }
+
+/* search: an ink circle with the icon; it opens into a field when tapped (and stays open while it holds a word) */
+.wall-tools { position: relative; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: clamp(32px, 4vw, 44px); }
+.wall-search { position: relative; flex: none; width: 46px; transition: width .25s cubic-bezier(.23,1,.32,1); cursor: pointer; }
+.wall-search:focus-within, .wall-search:has(input:not(:placeholder-shown)) { width: min(300px, 60vw); }
+.wall-search input { box-sizing: border-box; display: block; width: 100%; height: 46px; min-height: 46px; padding: 0; border: 3px solid #fff; border-radius: var(--radius-pill); background: var(--paper); box-shadow: 0 6px 12px rgba(0,30,10,.28); color: #111; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color .18s ease, padding .25s cubic-bezier(.23,1,.32,1); }
+.wall-search:focus-within input, .wall-search:has(input:not(:placeholder-shown)) input { padding: 0 18px 0 42px; background: #fff; cursor: text; }
+.wall-search input::-webkit-search-cancel-button { display: none; }
+.wall-search:focus-within input::-webkit-search-cancel-button { display: revert; }
+.wall-search input::placeholder { color: #8d8d8d; opacity: 0; transition: opacity .15s ease; }
+.wall-search:focus-within input::placeholder { opacity: 1; }
+.wall-search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; color: var(--ink); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .wall-search input:hover { background: #fff; } }
+.wall-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* the notes on the mat: columns filled left to right, so the reading order runs across */
+.wall-status { margin: 64px 0 0; text-align: center; font-size: 1.15rem; font-weight: 600; color: #fff; }
+.wall-grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 40px; align-items: start; margin-top: 64px; padding: 0 clamp(0px, 2vw, 24px); }
+.wall-col { display: flex; flex-direction: column; gap: 48px; min-width: 0; }
+
+.note { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 36px 30px 26px; transform: rotate(var(--tilt, 0deg)); filter: drop-shadow(0 12px 16px rgba(0,30,10,.3)) drop-shadow(0 1px 2px rgba(0,30,10,.25)); transition: filter .25s ease; }
+@media (hover: hover) and (pointer: fine) { .note:hover { filter: drop-shadow(0 18px 24px rgba(0,30,10,.38)) drop-shadow(0 1px 2px rgba(0,30,10,.25)); } }
+/* the paper itself is ::before, so torn edges and holes cut the paper and never the tape or clip */
+.note::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; }
+/* 1. torn notebook page: spiral holes down the left, a torn left edge, faint blue lines */
+.note.is-torn { padding-left: 46px; }
+.note.is-torn::before {
+  background-color: #fdfdfb;
+  -webkit-mask: radial-gradient(circle 7px at 18px 50%, #0000 95%, #000) 0 0 / 100% 42px repeat-y;
+          mask: radial-gradient(circle 7px at 18px 50%, #0000 95%, #000) 0 0 / 100% 42px repeat-y;
+  clip-path: polygon(100% 0, 100% 100%, 1.4px 100.00%, 3.3px 97.50%, 2.2px 95.00%, 3.6px 92.50%, 3.8px 90.00%, 0.4px 87.50%, 0.1px 85.00%, 5.0px 82.50%, 1.6px 80.00%, 1.4px 77.50%, 6.0px 75.00%, 2.8px 72.50%, 5.0px 70.00%, 2.9px 67.50%, 3.8px 65.00%, 0.9px 62.50%, 3.8px 60.00%, 5.2px 57.50%, 3.1px 55.00%, 4.4px 52.50%, 4.0px 50.00%, 0.4px 47.50%, 4.5px 45.00%, 3.5px 42.50%, 1.8px 40.00%, 0.2px 37.50%, 5.2px 35.00%, 2.8px 32.50%, 4.3px 30.00%, 5.3px 27.50%, 4.3px 25.00%, 5.5px 22.50%, 2.4px 20.00%, 4.8px 17.50%, 2.7px 15.00%, 5.6px 12.50%, 5.3px 10.00%, 0.6px 7.50%, 0.8px 5.00%, 1.3px 2.50%, 5.8px 0.00%);
+}
+/* 2. index card: warm cream, rounded, faint lines, a pink push pin */
+.note.is-card { padding-top: 40px; }
+.note.is-card::before { border-radius: 22px; background-color: #fdf6e3; }
+/* 3. plain sheet: white, a gently torn bottom edge */
+.note.is-sheet::before {
+  clip-path: polygon(0 0, 100% 0, 100.00% calc(100% - 3.3px), 97.22% calc(100% - 3.8px), 94.44% calc(100% - 5.6px), 91.67% calc(100% - 3.3px), 88.89% calc(100% - 3.5px), 86.11% calc(100% - 3.9px), 83.33% calc(100% - 1.9px), 80.56% calc(100% - 3.6px), 77.78% calc(100% - 4.1px), 75.00% calc(100% - 5.0px), 72.22% calc(100% - 1.5px), 69.44% calc(100% - 2.5px), 66.67% calc(100% - 1.5px), 63.89% calc(100% - 5.0px), 61.11% calc(100% - 4.5px), 58.33% calc(100% - 1.2px), 55.56% calc(100% - 5.9px), 52.78% calc(100% - 5.8px), 50.00% calc(100% - 4.3px), 47.22% calc(100% - 4.1px), 44.44% calc(100% - 1.8px), 41.67% calc(100% - 1.1px), 38.89% calc(100% - 3.6px), 36.11% calc(100% - 1.3px), 33.33% calc(100% - 2.0px), 30.56% calc(100% - 2.2px), 27.78% calc(100% - 1.2px), 25.00% calc(100% - 3.3px), 22.22% calc(100% - 3.2px), 19.44% calc(100% - 5.2px), 16.67% calc(100% - 3.6px), 13.89% calc(100% - 4.2px), 11.11% calc(100% - 3.5px), 8.33% calc(100% - 4.3px), 5.56% calc(100% - 3.3px), 2.78% calc(100% - 2.4px), 0.00% calc(100% - 6.0px));
+}
+/* the taped papers (torn page, plain sheet) are real paper: soft crumple creases lit from the top left
+   (an SVG lighting filter, multiplied onto the paper) plus a fine grain. The pinned index card stays smooth. */
+.note.is-torn::before, .note.is-sheet::before {
+  background-color: #fbfaf5;
+  background-image: url("paper-grain.png");   /* baked once from the SVG noise: no per-paint filter work while scrolling */
+  background-size: 220px 220px;
+}
+/* each taped note shows a different part of the crumple */
+.note:nth-child(3n+1)::before { background-position: 60px 30px; }
+.note:nth-child(3n+2)::before { background-position: 150px 105px; }
+/* washi tape across the top: polka dots, gingham, stripes; zigzag torn ends */
+.note-tape { position: absolute; z-index: 2; top: -16px; left: 50%; width: 128px; height: 32px; margin-left: -64px; transform: rotate(-3deg); opacity: .92;
+  clip-path: polygon(0 0, 4% 14%, 0 28%, 4% 42%, 0 56%, 4% 70%, 0 84%, 4% 100%, 96% 100%, 100% 86%, 96% 72%, 100% 58%, 96% 44%, 100% 30%, 96% 16%, 100% 0); }
+.note-tape.is-dots { background: radial-gradient(circle 4px, #fff 92%, transparent) 0 0 / 16px 16px, #7fd9dd; }
+.note-tape.is-check { background: linear-gradient(90deg, rgba(255,255,255,.45) 50%, transparent 0) 0 0 / 14px 14px, linear-gradient(rgba(255,255,255,.45) 50%, transparent 0) 0 0 / 14px 14px, #ffd93b; transform: rotate(2.5deg); }
+.note-tape.is-stripe { background: repeating-linear-gradient(-45deg, #ff9bd6 0 8px, #ffc4ea 8px 16px); transform: rotate(-1.5deg); }
+.note-pin { position: absolute; z-index: 2; top: -17px; left: 50%; width: 40px; height: 40px; margin-left: -20px; }
+
+.note-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }   /* quote mark left, stars top right */
+.note-mark { display: block; width: 30px; height: 24px; color: #08c225; }
+.note-title { margin: 0 0 8px; font-size: 1.125rem; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; color: #111; overflow-wrap: anywhere; }
+.note-text { margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.55; letter-spacing: -.01em; color: #1d1d1f; white-space: pre-line; overflow-wrap: anywhere; }
+.note mark { background: #fff04d; color: inherit; border-radius: 3px; padding: 0 2px; }
+.wall-more { align-self: flex-start; margin: 10px 0 0; padding: 0; border: 0; background: none; color: #08a81f; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: 6px; transition: color .18s; }
+.wall-more:hover { color: #067d17; }
+.note-who { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1.5px solid #dfe3e0; }
+.note-name { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; color: #111; overflow-wrap: anywhere; }
+.note-by { min-width: 0; flex: 1 1 auto; }
+.note-meta > span { white-space: nowrap; }
+.note-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 4px; font-size: .875rem; font-weight: 500; color: #666; }
+.note-stars { display: flex; gap: 2px; color: #ffb800; }
+.note-stars svg { width: 15px; height: 15px; }
+.note-stars svg.is-off { color: #dcdce0; }
+/* where the note came from: a small white pill with an ink edge; opens it in a new tab */
+.note-src { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 12px 6px 10px; border-radius: var(--radius-pill); background: #fff; color: #222; font-size: .8125rem; font-weight: 600; white-space: nowrap; text-decoration: none; box-shadow: 0 0 0 1.5px #c9d3cd; transition: box-shadow .18s ease; }
+.note-src svg { width: 14px; height: 14px; flex: none; }
+.note-src.is-hackernews svg { color: #ff6600; }
+.note-src.is-discord svg { color: #5865f2; }
+.note-src.is-cryptographer { padding-left: 12px; }
+.note-who .note-src { flex: none; }
+a.note-src:hover { box-shadow: 0 0 0 1.5px var(--ink); }
+a.note-src:active { transform: scale(.97); }
+.note-src:focus-visible, .wall-more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* below the notes, on the mat */
+.wall-more-wrap { display: flex; justify-content: center; margin-top: 64px; }
+.wall-more-wrap[hidden] { display: none; }
+.wall-more-btn { min-height: 54px; padding: 0 32px; border: 3px solid #fff; background: var(--paper); box-shadow: 0 6px 12px rgba(0,0,0,.3); font-size: 1.125rem; font-weight: 700; color: #111; transition: transform .16s ease; }   /* same as the filter chips */
+.wall-more-btn:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .wall-more-btn.button:hover { background: #08c225; color: #fff; transform: none; } }
+.wall-more-btn { transition: transform .16s ease, background-color .25s ease, color .25s ease; }   /* no lift on hover: the landing's 1px rise made the cursor drop off the edge and flicker */
+.wall-collected:empty { display: none; }
+.wall-note { margin: 56px auto 0; max-width: 52ch; text-align: center; font-size: .95rem; line-height: 1.5; color: rgba(255,255,255,.82); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 820px) {
+  .wall { padding: 16px 0 96px; }
+  .wall-inner { padding: 0 12px; }
+  .wall-hero { padding-top: 32px; margin-top: 16px; }   /* breathing room between the top bar and the title */
+  .wall-title { font-size: clamp(3.6rem, 22vw, 6rem); line-height: 1.04; }   /* two lines on phones: "Wall of" over "love." */
+  .wl-love::after { top: .1em; right: .3em; }
+  .wall-title .wl-word { filter: drop-shadow(0 4px 5px rgba(0,30,10,.32)) drop-shadow(0 1px 1px rgba(0,30,10,.25)); }
+  .wall-sub { margin-top: 28px; font-size: 1.05rem; }
+  /* phones: no app bar on the mat; the app is picked from a pill in the top bar, next to the logo */
+  .wall-head { display: none; }
+  .wall-pick { display: block; position: relative; margin: 0 8px 0 auto; }   /* sits right next to Explore */
+  /* phones: no second bar under the top bar. The apps are white words on the mat; only the picked one is a filled pill */
+  .wall-head { margin: 8px 0 16px; }
+  .wall-apps { width: fit-content; gap: 4px; padding: 0; background: transparent; box-shadow: none; }
+  .wall-app { flex: none; min-height: 40px; padding: 0 16px; gap: 6px; font-size: .9375rem; color: #fff; }
+  .wall-app .wall-app-n { color: rgba(255,255,255,.7); }
+  .wall-app[aria-selected="true"] { box-shadow: 0 0 0 3px #fff, 0 6px 12px rgba(0,30,10,.28); }
+  /* phones: search first, then the chips slide sideways and run off the screen's right edge (no fade, no half chip) */
+  .wall-tools { gap: 0; margin-top: 32px; margin-right: calc(50% - 50vw); padding-left: 0; }
+  .wall-search { width: 44px; }
+  .wall-search input { height: 44px; min-height: 44px; }
+  .wall-search { order: -1; }
+  .wall-sources { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 16px 14px 8px; margin: -6px 0 -14px; }
+  .wall-sources::-webkit-scrollbar { display: none; }
+  .wall-chip { flex: none; box-sizing: border-box; height: 44px; min-height: 44px; padding: 0 16px; font-size: .875rem; white-space: nowrap; }
+  .wall-search:focus-within, .wall-search:has(input:not(:placeholder-shown)) { position: absolute; left: 0; width: calc(100% - 12px); z-index: 2; }
+  .wall-grid { margin-top: 48px; padding: 0 4px; }
+  .wall-col { gap: 40px; }
+  .note-src span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .note-src { padding: 8px; }
+  .note-src.is-cryptographer span { position: static; width: auto; height: auto; clip: auto; }
+  .note-src.is-cryptographer { padding: 6px 10px; }
+  .note { padding: 32px 22px 22px; }
+  .note.is-torn { padding-left: 40px; }
+  .note-text { font-size: 1.0625rem; }
+}
+
+/* the full stop after "love" is a heart: the Ente Photos like heart (EnteIcons.likeFilled) */
+.wall-heart { display: inline-block; width: .3em; height: .27em; margin-left: .08em; vertical-align: baseline; color: inherit; overflow: visible; }
+
+/* entrance: the words rise one by one, the stickers land,
+   the heart gives one soft beat, then the notes come up */
+.wl-word { display: inline-block; opacity: 0; transform: translateY(.52em) rotate(1.8deg); animation: .82s cubic-bezier(.16,1,.3,1) forwards hero-word-rise; }
+.wall-title > .wl-word:nth-child(1) { animation-delay: .22s; }
+.wall-title > .wl-word:nth-child(2) { animation-delay: .3s; }
+.wl-love .wl-word { animation-delay: .38s; }
+.wall-heart.is-pop { transform-origin: 50% 60%; animation: wall-heart-beat .5s linear; }
+@keyframes wall-heart-beat {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(.23,1,.32,1); }
+  36% { transform: scale(1.14); animation-timing-function: cubic-bezier(.45,0,.25,1); }
+  100% { transform: scale(1); }
+}
+@keyframes wall-pop { from { opacity: 0; transform: scale(.85) rotate(-4deg); } to { opacity: 1; transform: none; } }
+.wall-sub, .wall-tools, .wall-head { opacity: 0; animation: .7s cubic-bezier(.16,1,.3,1) forwards hero-claim-in; }
+.wall-head { animation-delay: .2s; }
+.wall-sub { animation-delay: .6s; }
+.wall-tools { animation-delay: .72s; }
+.note.is-in { opacity: 0; animation: .8s cubic-bezier(.16,1,.3,1) forwards wall-note-in; animation-delay: calc(.85s + var(--k, 0) * 70ms); }
+@keyframes wall-note-in { from { opacity: 0; transform: translateY(28px) rotate(var(--tilt, 0deg)); } to { opacity: 1; transform: rotate(var(--tilt, 0deg)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-word, .wall-heart, .wall-sub, .wall-tools, .wall-head, .note.is-in { animation: none !important; opacity: 1; }
+  .wl-word { transform: none; }
+}
+
+/* Lenis smooth scroll (its required base CSS) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+
+/* desk light: the Desk Mat clock's moving leaf shadows (canvas drawn by wall.js). It spans the mat, the canvas sticks to the screen. */
+.wall-light { position: absolute; top: -160px; bottom: 0; left: calc(50% - 50vw); width: 100vw; clip-path: inset(0); pointer-events: none; mix-blend-mode: overlay; opacity: .9; }
+.wall-light canvas { position: sticky; top: 0; display: block; width: 100vw; height: 100vh; }
+
+/* ==== the landing's review band wall (boss 9 Dec): charcoal with the Ente doodles,
+   the paper notes stay as they are. Overrides the brand mat above. ==== */
+.wall-page {
+  --mat: #064c06;   /* green felt notice board, every app */
+  --mat-img: radial-gradient(75% 1200px at 50% 0, rgba(255,255,255,.07), transparent 100%), url("felt.webp?v=5");   /* felt.webp: GPT felt F2 (boss pick 9 Dec), 1024px seamless tile drawn at 512px of short green fibres */
+}
+.wall-page, .wall-page .wall::before {
+  background-size: 100% 1400px, 512px 512px; background-repeat: no-repeat, repeat; background-position: 0 0, 0 0;
+}
+.wall-page .wall::before { background-position: 0 0, 0 var(--mat-oy, 0px); }
+.wall-page .topbar { box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+.wall-props .wp-patch, .wall-props .wp-product, .wall-props .wp-duck { filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+
+
+.wall-inner { position: relative; z-index: 1; }
+
+/* real push pins on every note (no tape): a domed plastic head lit from the top left, a cast shadow on the paper */
+.note-pin { top: -20px; width: 62px; height: 62px; margin-left: -23px; overflow: visible; }   /* box is bigger than the pin so its blurred shadow never gets cut square */
+.note.is-torn, .note.is-sheet { padding-top: 40px; }
+
+/* leaf light (boss 9 Dec, dappled tree, kept very subtle): sun through leaves, falling across the top left of the board */
+.wall-sun { position: fixed; z-index: 90; top: -60px; left: -80px; width: min(2400px, 150vw); aspect-ratio: 4 / 3; pointer-events: none; mix-blend-mode: soft-light; }   /* on top of everything: falls over the notes, badges and bar too */
+/* leaves in a breeze: two copies of the same leaf light sway out of step, so the dapples shimmer and shift like a real tree outside */
+.wall-sun::before, .wall-sun::after { content: ""; position: absolute; inset: 0; background: url(window-light.webp?v=4) 0 0 / 100% 100% no-repeat; filter: blur(2px); will-change: transform, opacity; transform-origin: 0 0; }
+.wall-sun::before { opacity: .2; animation: leaf-a 5.5s ease-in-out infinite alternate; }
+.wall-sun::after { opacity: .16; animation: leaf-b 3.8s ease-in-out infinite alternate; }
+@keyframes leaf-a { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(22px, 8px) rotate(.7deg); } }
+@keyframes leaf-b { 0% { transform: translate(-6px, 4px) rotate(-.3deg) scale(1.01); opacity: .12; } 100% { transform: translate(14px, -6px) rotate(.4deg) scale(1.02); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .wall-sun::before, .wall-sun::after { animation: none; } }
